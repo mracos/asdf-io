@@ -20,7 +20,12 @@ jobs:
         with:
           node-version: "20"
       - run: npm install --no-save
+      # The shellcheck npm package fetches its binary from GitHub releases on
+      # first run, and unauthenticated that hits the same per-IP rate limit as
+      # bin/list-all. The wrapper reads GITHUB_TOKEN when set.
       - run: npm run lint:shell
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   # Unit + hermetic regression: fast, offline, no toolchain (git/cmake/make/io
   # are stubbed). This is the required gate on every push/PR.
